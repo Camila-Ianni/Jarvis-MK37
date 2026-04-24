@@ -63,9 +63,9 @@ def _parse_date(raw: str) -> str:
     try:
         from google import genai
         client = genai.Client(api_key=_get_api_key())
-        model  = client.models.get("gemini-2.5-flash-lite")
-        response = model.generate_content(
-            f"Today is {today.strftime('%Y-%m-%d')}. "
+        response = client.models.generate_content(
+            model="gemini-2.5-flash-lite",
+            contents=f"Today is {today.strftime('%Y-%m-%d')}. "
             f"Convert this date expression to YYYY-MM-DD: '{raw}'. "
             f"Return ONLY the date string, nothing else."
         )
@@ -154,7 +154,6 @@ def _parse_flights_with_gemini(
     from google import genai
 
     client = genai.Client(api_key=_get_api_key())
-    model = client.models.get("gemini-2.5-flash")
 
     prompt = (
         f"Extract flight options from {origin} to {destination} on {date} "
@@ -166,7 +165,10 @@ def _parse_flights_with_gemini(
     )
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
         text     = re.sub(r"```(?:json)?", "", response.text).strip().rstrip("`").strip()
         flights  = json.loads(text)
         return flights if isinstance(flights, list) else []

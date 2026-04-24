@@ -91,7 +91,6 @@ def analyze_error(
         }
 
     client = genai.Client(api_key=_get_api_key())
-    model = client.models.get("gemini-2.5-flash-lite")
 
     prompt = f"""Failed step:
 Tool: {step.get('tool')}
@@ -105,7 +104,10 @@ Error:
 Attempt number: {attempt}"""
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash-lite",
+            contents=ERROR_ANALYST_PROMPT + "\n\n" + prompt
+        )
         text     = response.text.strip()
         text     = re.sub(r"```(?:json)?", "", text).strip().rstrip("`").strip()
 
@@ -148,7 +150,6 @@ def generate_fix(step: dict, error: str, fix_suggestion: str) -> dict:
     from google import genai
 
     client = genai.Client(api_key=_get_api_key())
-    model = client.models.get("gemini-2.0-flash")
 
     prompt = f"""A task step failed. Generate a replacement step.
 
@@ -164,7 +165,10 @@ Write a Python script that accomplishes the same goal differently.
 Return ONLY the Python code, no explanation."""
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=prompt
+        )
         code = response.text.strip()
         code = re.sub(r"```(?:python)?", "", code).strip().rstrip("`").strip()
 

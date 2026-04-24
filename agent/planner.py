@@ -175,15 +175,16 @@ def create_plan(goal: str, context: str = "") -> dict:
     from google import genai
 
     client = genai.Client(api_key=_get_api_key())
-    model = client.models.get("gemini-2.5-flash-lite")
 
-    system_msg = {"role": "user", "parts": PLANNER_PROMPT}
     user_input = f"Goal: {goal}"
     if context:
         user_input += f"\n\nContext: {context}"
 
     try:
-        response = model.generate_content(user_input)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash-lite",
+            contents=PLANNER_PROMPT + "\n\n" + user_input
+        )
         text     = response.text.strip()
         text     = re.sub(r"```(?:json)?", "", text).strip().rstrip("`").strip()
 
@@ -233,7 +234,6 @@ def replan(goal: str, completed_steps: list, failed_step: dict, error: str) -> d
     from google import genai
 
     client = genai.Client(api_key=_get_api_key())
-    model = client.models.get("gemini-2.5-flash")
 
     completed_summary = "\n".join(
         f"  - Step {s['step']} ({s['tool']}): DONE" for s in completed_steps
@@ -250,7 +250,10 @@ Error: {error}
 Create a REVISED plan for the remaining work only. Do not repeat completed steps."""
 
     try:
-        response = model.generate_content(prompt)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt
+        )
         text     = response.text.strip()
         text     = re.sub(r"```(?:json)?", "", text).strip().rstrip("`").strip()
         plan     = json.loads(text)
