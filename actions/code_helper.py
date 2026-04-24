@@ -144,20 +144,42 @@ def _detect_intent(description: str, file_path: str, code: str) -> str:
 
     return "write"
 
-def _write(description: str, language: str, output_path: str, player=None) -> tuple[str, Path]:
+def _write(description: str, language: str, output_path: str, player=None, codebase_context=None) -> tuple[str, Path]:
     lang  = language or "python"
     model = _get_gemini()
 
-    prompt = f"""You are an expert {lang} developer.
-Write clean, working, well-commented {lang} code for the description below.
+    # Build context section from codebase analysis
+    context_section = ""
+    if codebase_context:
+        context_section = f"""
+CODEBASE CONTEXT (from repository analysis):
+Repository structure: {codebase_context.get('repo_structure', 'N/A')[:300]}
+
+Related code found: {codebase_context.get('search_results', 'N/A')[:300]}
+
+Project statistics: {codebase_context.get('project_stats', 'N/A')[:300]}
+
+IMPORTANT REQUIREMENTS FOR THIS CODE:
+- Match the existing code style and patterns found in the repository
+- Do NOT duplicate existing functions or classes
+- Use imports already present in the project
+- Follow naming conventions used in the codebase
+- Integrate smoothly with existing code patterns
+"""
+
+    prompt = f"""You are an expert {lang} developer with deep knowledge of this codebase.
+{context_section}
+
+Write clean, working, well-commented {lang} code for the following description:
+
+Description: {description}
 
 Rules:
 - Output ONLY the code. No explanation, no markdown, no backticks.
 - Add helpful inline comments.
 - Handle errors and edge cases properly.
 - Use modern best practices.
-
-Description: {description}
+- Match existing code style if context is provided.
 
 Code:"""
 
@@ -277,13 +299,13 @@ def _build(description, language, output_path, args, timeout, speak=None, player
     if speak: speak(msg)
     return f"{msg}\n\nLast code saved to: {path}"
 
-def _write_action(description, language, output_path, player) -> str:
+def _write_action(description, language, output_path, player, codebase_context=None) -> str:
     if not description:
         return "Please describe what you want me to write, sir."
     if player:
         player.write_log("[Code] Writing code...")
     try:
-        code, path = _write(description, language, output_path, player)
+        code, path = _write(description, language, output_path, player, codebase_context)
         print(f"[Code] ✅ Written: {path}")
         return f"Code written. Saved to: {path}\n\nPreview:\n{_preview(code)}"
     except Exception as e:
@@ -527,6 +549,12 @@ def code_helper(
         timeout     : Execution timeout in seconds (default: 30)
     """
     p           = parameters or {}
+    
+    # Extract injected codebase context (NEW - for codebase awareness)
+    codebase_context = p.get("_codebase_context", {})
+    if codebase_context:
+        print(f"[Code] 📚 Using codebase context for code generation")
+    
     action      = p.get("action", "auto").lower().strip()
     description = p.get("description", "").strip()
     language    = p.get("language", "python").strip()
@@ -541,7 +569,7 @@ def code_helper(
         print(f"[Code] 🤖 Auto-detected: {action}")
 
     if action == "write":
-        return _write_action(description, language, output_path, player)
+        return _write_action(description, language, output_path, player, codebase_context)
 
     elif action == "edit":
         return _edit_action(

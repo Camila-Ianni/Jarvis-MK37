@@ -193,6 +193,13 @@ def _call_tool(tool: str, parameters: dict, speak: Callable | None) -> str:
 
     elif tool == "code_helper":
         from actions.code_helper import code_helper
+        # Auto-explore codebase for context-aware code generation
+        goal = parameters.get("description", "")
+        if goal:
+            codebase_context = self._auto_explore_codebase_for_coding(goal)
+            parameters = dict(parameters)
+            parameters["_codebase_context"] = codebase_context
+            print(f"[Executor] 💉 Injected codebase context into code_helper")
         return code_helper(parameters=parameters, player=None, speak=speak) or "Done."
 
     elif tool == "dev_agent":
@@ -242,7 +249,24 @@ def _call_tool(tool: str, parameters: dict, speak: Callable | None) -> str:
         from actions.flight_finder import flight_finder
         return flight_finder(parameters=parameters, player=None, speak=speak) or "Done."
 
+    elif tool == "list_files_recursive":
+        from actions.file_system_tools import list_files_recursive
+        return list_files_recursive(parameters=parameters, player=None) or "Done."
+
+    elif tool == "search_code":
+        from actions.file_system_tools import search_code
+        return search_code(parameters=parameters, player=None) or "Done."
+
+    elif tool == "read_multiple_files":
+        from actions.file_system_tools import read_multiple_files
+        return read_multiple_files(parameters=parameters, player=None) or "Done."
+
+    elif tool == "get_file_stats":
+        from actions.file_system_tools import get_file_stats
+        return get_file_stats(parameters=parameters, player=None) or "Done."
+
     else:
+
         print(f"[Executor] ⚠️ Unknown tool '{tool}' — falling back to generated_code")
         return _run_generated_code(f"Accomplish this task: {parameters}", speak=speak)
 
@@ -373,6 +397,62 @@ class AgentExecutor:
 
             replan_attempts += 1
             plan = replan(goal, completed_steps, failed_step, failed_error)
+
+    def _auto_explore_codebase_for_coding(self, goal: str) -> dict:
+        """
+        Automatically explores repository before coding tasks.
+        Returns context dict to inject into code_helper parameters.
+        """
+        context = {}
+        
+        print("[Executor] 🔍 Auto-exploring codebase for coding task context...")
+        
+        try:
+            # Step 1: Get repo structure
+            structure_result = self._call_tool(
+                "list_files_recursive",
+                {"path": ".", "max_depth": 2},
+                speak=None
+            )
+            context["repo_structure"] = structure_result[:1000] if structure_result else "N/A"
+            
+            # Step 2: Search for relevant code (extract keywords from goal)
+            import re
+            keywords = re.findall(r'\b[a-z_]+\b', goal.lower())[:3]
+            search_result = {}
+            
+            for keyword in keywords:
+                if len(keyword) > 2:  # Skip short words
+                    result = self._call_tool(
+                        "search_code",
+                        {"query": keyword, "extensions": ["*.py"]},
+                        speak=None
+                    )
+                    if result and result != "{}":
+                        try:
+                            search_data = json.loads(result)
+                            if search_data:  # Has actual results
+                                search_result[keyword] = result[:500]
+                        except:
+                            pass
+            
+            if search_result:
+                context["search_results"] = json.dumps(search_result)
+            
+            # Step 3: Get stats
+            stats_result = self._call_tool(
+                "get_file_stats",
+                {"path": "."},
+                speak=None
+            )
+            context["project_stats"] = stats_result[:500] if stats_result else "N/A"
+            
+            print("[Executor] ✅ Codebase exploration complete")
+        
+        except Exception as e:
+            print(f"[Executor] ⚠️ Auto-explore failed (non-critical): {e}")
+        
+        return context
 
     def _summarize(self, goal: str, completed_steps: list, speak: Callable | None) -> str:
         fallback = f"All done, sir. Completed {len(completed_steps)} steps for: {goal[:60]}."

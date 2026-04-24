@@ -418,6 +418,95 @@ TOOL_DECLARATIONS = [
             "required": ["category", "key", "value"]
         }
     },
+    {
+        "name": "list_files_recursive",
+        "description": (
+            "Maps the entire repository structure to understand code organization. "
+            "Call this FIRST when analyzing or modifying code to know what files exist. "
+            "Returns a tree view of directories and file count."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "path": {
+                    "type": "STRING",
+                    "description": "Starting path (default: current repo root)"
+                },
+                "max_depth": {
+                    "type": "INTEGER",
+                    "description": "Max directory depth (default: 3)"
+                }
+            },
+            "required": []
+        }
+    },
+    {
+        "name": "search_code",
+        "description": (
+            "Searches for functions, classes, or patterns in code. "
+            "Use this to find where specific functionality already exists. "
+            "Prevents code duplication."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "query": {
+                    "type": "STRING",
+                    "description": "Search pattern (e.g., 'def email_validator')"
+                },
+                "extensions": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"},
+                    "description": "File types to search (e.g., ['*.py', '*.js'])"
+                },
+                "path": {
+                    "type": "STRING",
+                    "description": "Search directory (default: current repo)"
+                }
+            },
+            "required": ["query"]
+        }
+    },
+    {
+        "name": "read_multiple_files",
+        "description": (
+            "Reads multiple source files for context. "
+            "Call after search_code to get full content of relevant files. "
+            "Truncates large files automatically."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "paths": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"},
+                    "description": "Array of file paths to read"
+                },
+                "max_size": {
+                    "type": "INTEGER",
+                    "description": "Max bytes per file (default: 50000)"
+                }
+            },
+            "required": ["paths"]
+        }
+    },
+    {
+        "name": "get_file_stats",
+        "description": (
+            "Gets codebase statistics: file count, languages, LOC, largest files. "
+            "Useful for understanding project scope and composition."
+        ),
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "path": {
+                    "type": "STRING",
+                    "description": "Directory to analyze (default: current repo)"
+                }
+            },
+            "required": []
+        }
+    },
 ]
 
 
