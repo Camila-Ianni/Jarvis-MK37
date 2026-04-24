@@ -148,16 +148,21 @@ def _write(description: str, language: str, output_path: str, player=None, codeb
     lang  = language or "python"
     model = _get_gemini()
 
-    # Build context section from codebase analysis
+    # Build context section from codebase analysis (with truncation to avoid API 1011 errors)
     context_section = ""
     if codebase_context:
+        # Aggressively truncate context to keep prompt under 8KB
+        repo_struct = str(codebase_context.get('repo_structure', 'N/A'))[:200]
+        search_res = str(codebase_context.get('search_results', 'N/A'))[:200]
+        proj_stats = str(codebase_context.get('project_stats', 'N/A'))[:150]
+        
         context_section = f"""
 CODEBASE CONTEXT (from repository analysis):
-Repository structure: {codebase_context.get('repo_structure', 'N/A')[:300]}
+Repository structure: {repo_struct}
 
-Related code found: {codebase_context.get('search_results', 'N/A')[:300]}
+Related code found: {search_res}
 
-Project statistics: {codebase_context.get('project_stats', 'N/A')[:300]}
+Project statistics: {proj_stats}
 
 IMPORTANT REQUIREMENTS FOR THIS CODE:
 - Match the existing code style and patterns found in the repository
@@ -183,10 +188,44 @@ Rules:
 
 Code:"""
 
-    response = model.generate_content(prompt)
-    code     = _clean_code(response.text)
-    path     = _resolve_save_path(output_path, lang)
-    _save_file(path, code)
+    # Retry logic for API errors (1011 = Internal Error, usually from large context)
+    max_retries = 3
+    for attempt in range(max_retries):
+        try:
+            response = model.generate_content(prompt)
+            code = _clean_code(response.text)
+            path = _resolve_save_path(output_path, lang)
+            _save_file(path, code)
+            return code, path
+        except Exception as e:
+            error_msg = str(e)
+            if "1011" in error_msg or "Internal" in error_msg:
+                # Retry with reduced context
+                if attempt < max_retries - 1:
+                    print(f"[CodeHelper] ⚠️ API Error 1011 (attempt {attempt + 1}), retrying with minimal context...")
+                    context_section = ""  # Clear context for retry
+                    prompt = f"""You are an expert {lang} developer.
+
+Write clean, working, well-commented {lang} code for the following description:
+
+Description: {description}
+
+Rules:
+- Output ONLY the code. No explanation, no markdown, no backticks.
+- Add helpful inline comments.
+- Handle errors and edge cases properly.
+- Use modern best practices.
+
+Code:"""
+                    time.sleep(1)  # Delay before retry
+                    continue
+            # If it's still failing or not a 1011, raise
+            print(f"[CodeHelper] ❌ Code generation failed: {error_msg}")
+            raise
+
+    # If all retries fail, return empty code
+    code = ""
+    path = _resolve_save_path(output_path, lang)
     return code, path
 
 

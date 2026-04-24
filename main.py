@@ -696,6 +696,26 @@ class JarvisLive:
                 r = await loop.run_in_executor(None, lambda: flight_finder(parameters=args, player=self.ui))
                 result = r or "Done."
 
+            elif name == "list_files_recursive":
+                from actions.file_system_tools import list_files_recursive
+                r = await loop.run_in_executor(None, lambda: list_files_recursive(parameters=args, player=self.ui))
+                result = r or "Repository structure mapped."
+
+            elif name == "search_code":
+                from actions.file_system_tools import search_code
+                r = await loop.run_in_executor(None, lambda: search_code(parameters=args, player=self.ui))
+                result = r or "Search complete."
+
+            elif name == "read_multiple_files":
+                from actions.file_system_tools import read_multiple_files
+                r = await loop.run_in_executor(None, lambda: read_multiple_files(parameters=args, player=self.ui))
+                result = r or "Files read successfully."
+
+            elif name == "get_file_stats":
+                from actions.file_system_tools import get_file_stats
+                r = await loop.run_in_executor(None, lambda: get_file_stats(parameters=args, player=self.ui))
+                result = r or "Statistics gathered."
+
             elif name == "shutdown_jarvis":
                 self.ui.write_log("SYS: Shutdown requested.")
                 self.speak("Goodbye, sir.")

@@ -233,36 +233,88 @@ def _install_dependencies(dependencies: list[str], project_dir: Path) -> str:
     if not dependencies:
         return "No external dependencies."
 
-    to_install = []
-    for dep in dependencies:
-        pkg_name = re.split(r"[>=<!]", dep)[0].strip()
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "show", pkg_name],
-            capture_output=True, text=True
-        )
-        if result.returncode != 0:
-            to_install.append(dep)
-        else:
-            print(f"[DevAgent] ✓ Already installed: {pkg_name}")
+    # Detect project type by looking for config files
+    is_php_project = (project_dir / "composer.json").exists()
+    is_node_project = (project_dir / "package.json").exists()
+    is_python_project = (project_dir / "requirements.txt").exists()
 
-    if not to_install:
-        return f"All dependencies already installed: {', '.join(dependencies)}"
+    if is_php_project:
+        print(f"[DevAgent] 🐘 PHP/Composer project detected - using composer install")
+        try:
+            result = subprocess.run(
+                ["composer", "install"],
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=180, cwd=str(project_dir)
+            )
+            if result.returncode == 0:
+                # Run key:generate for Laravel
+                if (project_dir / "artisan").exists():
+                    print(f"[DevAgent] 🎵 Running Laravel key:generate...")
+                    subprocess.run(
+                        ["php", "artisan", "key:generate"],
+                        capture_output=True, text=True, timeout=30, cwd=str(project_dir)
+                    )
+                return "✓ Composer install completed and Laravel initialized"
+            return f"Composer install warning (non-fatal): {result.stderr[:200]}"
+        except FileNotFoundError:
+            return "⚠️ Composer not found on system - please install composer"
+        except subprocess.TimeoutExpired:
+            return "Composer install timed out (non-fatal)."
+        except Exception as e:
+            return f"Composer error (non-fatal): {e}"
 
-    print(f"[DevAgent] 📦 Installing: {to_install}")
-    try:
-        result = subprocess.run(
-            [sys.executable, "-m", "pip", "install"] + to_install,
-            capture_output=True, text=True,
-            encoding="utf-8", errors="replace",
-            timeout=120, cwd=str(project_dir)
-        )
-        if result.returncode == 0:
-            return f"Installed: {', '.join(to_install)}"
-        return f"Install warning (non-fatal): {result.stderr[:200]}"
-    except subprocess.TimeoutExpired:
-        return "Dependency install timed out (non-fatal)."
-    except Exception as e:
-        return f"Install error (non-fatal): {e}"
+    elif is_node_project:
+        print(f"[DevAgent] 📦 Node.js project detected - using npm install")
+        try:
+            result = subprocess.run(
+                ["npm", "install"],
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=180, cwd=str(project_dir)
+            )
+            if result.returncode == 0:
+                return "✓ npm install completed"
+            return f"npm install warning (non-fatal): {result.stderr[:200]}"
+        except FileNotFoundError:
+            return "⚠️ npm not found on system - please install Node.js"
+        except subprocess.TimeoutExpired:
+            return "npm install timed out (non-fatal)."
+        except Exception as e:
+            return f"npm error (non-fatal): {e}"
+
+    else:
+        # Default to pip for Python
+        to_install = []
+        for dep in dependencies:
+            pkg_name = re.split(r"[>=<!]", dep)[0].strip()
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "show", pkg_name],
+                capture_output=True, text=True
+            )
+            if result.returncode != 0:
+                to_install.append(dep)
+            else:
+                print(f"[DevAgent] ✓ Already installed: {pkg_name}")
+
+        if not to_install:
+            return f"All dependencies already installed: {', '.join(dependencies)}"
+
+        print(f"[DevAgent] 📦 Installing Python packages: {to_install}")
+        try:
+            result = subprocess.run(
+                [sys.executable, "-m", "pip", "install"] + to_install,
+                capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                timeout=120, cwd=str(project_dir)
+            )
+            if result.returncode == 0:
+                return f"Installed: {', '.join(to_install)}"
+            return f"Install warning (non-fatal): {result.stderr[:200]}"
+        except subprocess.TimeoutExpired:
+            return "Dependency install timed out (non-fatal)."
+        except Exception as e:
+            return f"Install error (non-fatal): {e}"
 
 def _open_vscode(project_dir: Path) -> bool:
     vscode_candidates = [

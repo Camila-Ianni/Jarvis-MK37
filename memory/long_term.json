@@ -4,6 +4,10 @@
     "language": {
       "value": "Spanish",
       "updated": "2026-04-23"
+    },
+    "coding_constraints": {
+      "value": "Do not use Copilot or make requests to GitHub.",
+      "updated": "2026-04-24"
     }
   },
   "projects": {},

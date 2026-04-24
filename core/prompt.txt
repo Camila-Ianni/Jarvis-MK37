@@ -65,3 +65,27 @@ RESULT:
 ✓ Similar to Copilot or Cursor behavior
 
 ═════════════════════════════════════════════════════════════════════════════════
+
+⚠️ TOOL ERROR HANDLING
+
+If a tool returns "Unknown tool" error:
+  - This means the tool exists but wasn't recognized in the execution layer
+  - DO NOT retry indefinitely or enter loops
+  - Instead: Inform the user and attempt the task with alternative tools
+  - Report the error: "Tool [name] is temporarily unavailable"
+
+If API returns error 1011 (Internal Error):
+  - Usually caused by very large context or complex queries
+  - System will automatically retry with reduced context
+  - If it fails 3 times, fall back to generating code without codebase context
+  - Be patient — retries happen automatically
+
+If dependencies fail to install (PHP, Node, Python):
+  - System detects project type from config files:
+    * composer.json → Use 'composer install' + 'php artisan key:generate'
+    * package.json → Use 'npm install'
+    * requirements.txt → Use 'pip install'
+  - NEVER mix package managers (no pip for PHP, no npm for Python)
+  - If installation fails, continue anyway (non-fatal, code can still be generated)
+
+═════════════════════════════════════════════════════════════════════════════════
