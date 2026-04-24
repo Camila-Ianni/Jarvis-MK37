@@ -5,6 +5,9 @@ import re
 import time
 from pathlib import Path
 
+from actions.path_utils import normalize_path, resolve_desktop_path, DESKTOP_PATH
+from actions.rate_limit_utils import is_rate_limit_error, smart_sleep_between_calls
+
 
 def get_base_dir():
     if getattr(sys, "frozen", False):
@@ -14,7 +17,7 @@ def get_base_dir():
 
 BASE_DIR         = get_base_dir()
 API_CONFIG_PATH  = BASE_DIR / "config" / "api_keys.json"
-PROJECTS_DIR     = Path.home() / "Desktop" / "JarvisProjects"
+PROJECTS_DIR     = resolve_desktop_path("JarvisProjects")
 MAX_FIX_ATTEMPTS = 5
 MODEL_PLANNER    = "gemini-2.5-flash"
 MODEL_WRITER     = "gemini-2.5-flash"
@@ -25,9 +28,9 @@ def _get_api_key() -> str:
 
 
 def _get_model(model_name: str):
-    import google.generativeai as genai
-    genai.configure(api_key=_get_api_key())
-    return genai.GenerativeModel(model_name)
+    from google import genai
+    client = genai.Client(api_key=_get_api_key())
+    return client.models.get(model_name)
 
 
 def _strip_fences(text: str) -> str:
@@ -532,6 +535,11 @@ def _build_project(
             continue
 
         log(f"Writing {file_path}...")
+        
+        # Exponential backoff: 30s, 60s for rate limits
+        rate_limit_delays = [30, 60]
+        rate_limit_attempt = 0
+        
         for attempt in range(2):
             try:
                 code = _write_file(
@@ -543,12 +551,15 @@ def _build_project(
                     already_written=file_codes,
                 )
                 file_codes[file_path] = code
-                time.sleep(0.4)
+                # Smart delay between file creations to avoid API hammering
+                smart_sleep_between_calls(2.0)
                 break
             except RateLimitError:
-                if attempt == 0:
-                    log("Rate limit — waiting 20s...")
-                    time.sleep(20)
+                if rate_limit_attempt < len(rate_limit_delays):
+                    delay = rate_limit_delays[rate_limit_attempt]
+                    log(f"⏳ Rate limit detected, waiting {delay}s before retry...")
+                    time.sleep(delay)
+                    rate_limit_attempt += 1
                 else:
                     log(f"Rate limit retry failed for {file_path}, skipping.")
             except Exception as e:

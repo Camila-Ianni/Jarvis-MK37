@@ -5,6 +5,9 @@ import re
 import time
 from pathlib import Path
 
+from actions.path_utils import normalize_path, resolve_desktop_path, DESKTOP_PATH
+from actions.rate_limit_utils import smart_sleep_between_calls
+
 
 def get_base_dir():
     if getattr(sys, "frozen", False):
@@ -13,7 +16,7 @@ def get_base_dir():
 
 BASE_DIR           = get_base_dir()
 API_CONFIG_PATH    = BASE_DIR / "config" / "api_keys.json"
-DESKTOP            = Path.home() / "Desktop"
+DESKTOP_PATH       = Path.home() / "Desktop"
 MAX_BUILD_ATTEMPTS = 3
 GEMINI_MODEL       = "gemini-2.5-flash"
 
@@ -24,9 +27,9 @@ def _get_api_key() -> str:
 
 
 def _get_gemini(model: str = GEMINI_MODEL):
-    import google.generativeai as genai
-    genai.configure(api_key=_get_api_key())
-    return genai.GenerativeModel(model)
+    from google import genai
+    client = genai.Client(api_key=_get_api_key())
+    return client.models.get(model)
 
 
 def _clean_code(text: str) -> str:
@@ -47,10 +50,11 @@ def _resolve_save_path(output_path: str, language: str) -> Path:
         "sql": ".sql", "json": ".json", "rust": ".rs", "go": ".go",
     }
     if output_path:
-        p = Path(output_path)
-        return p if p.is_absolute() else DESKTOP / p
+        # Use normalized path to avoid desktop/desktop duplication
+        p = normalize_path(output_path, DESKTOP_PATH)
+        return p
     ext = ext_map.get((language or "python").lower(), ".py")
-    return DESKTOP / f"jarvis_code{ext}"
+    return DESKTOP_PATH / f"jarvis_code{ext}"
 
 
 def _read_file(file_path: str) -> tuple[str, str]:
