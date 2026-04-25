@@ -31,7 +31,16 @@ from actions.web_search        import web_search as web_search_action
 from actions.computer_control  import computer_control
 from actions.game_updater      import game_updater
 from actions.clap_listener import ClapListener, on_clap_detected
-from typing import Optional, Union
+from typing import Optional, Union, Dict, Any
+
+# ── Phase 4: MCP Infrastructure Integration ────────────────────────────────
+from core.mcp_orchestration_adapter import (
+    get_mcp_orchestration_adapter,
+    setup_mcp_with_orchestrator,
+)
+from core.orchestrator import Orchestrator
+from core.agent_registry import get_agent_registry
+from core.global_state import get_global_state
 
 
 
@@ -596,6 +605,27 @@ class JarvisLive:
             ),
         )
 
+    async def _execute_tool_dynamic(self, tool_name: str, params: Dict[str, Any]) -> Optional[str]:
+        """Phase 4: Route tool execution through MCP adapter (if available)"""
+        try:
+            if hasattr(self, 'mcp_adapter'):
+                result = self.mcp_adapter.execute_tool_unified(tool_name, params)
+                if result.get("success"):
+                    # Track in global state
+                    if hasattr(self, 'global_state'):
+                        self.global_state.set_context_var(f"last_tool: {tool_name}", {
+                            "success": True,
+                            "params": params
+                        })
+                    return result.get("output", "Tool executed successfully")
+                else:
+                    error_msg = result.get("error", "Tool execution failed")
+                    print(f"[JARVIS] ❌ Tool error: {error_msg}")
+                    return f"Error: {error_msg}"
+        except Exception as e:
+            print(f"[JARVIS] ⚠️ MCP tool execution failed: {e}")
+        return None
+
     async def _execute_tool(self, fc) -> types.FunctionResponse:
         name = fc.name
         args = dict(fc.args or {})
@@ -622,7 +652,12 @@ class JarvisLive:
         result = "Done."
 
         try:
-            if name == "open_app":
+            # ── Phase 4: Try dynamic tool execution first ───────────────────────────
+            dynamic_result = await self._execute_tool_dynamic(name, args)
+            if dynamic_result is not None:
+                result = dynamic_result
+            # If dynamic execution failed or tool not in MCP, fall back to legacy execution
+            elif name == "open_app":
                 r = await loop.run_in_executor(None, lambda: open_app(parameters=args, response=None, player=self.ui))
                 result = r or f"Opened {args.get('app_name')}."
 
@@ -873,6 +908,19 @@ class JarvisLive:
             stream.close()
 
     async def run(self):
+        # ── Phase 4: Initialize MCP Infrastructure ─────────────────────────────────
+        print("\n[JARVIS] 🚀 Initializing MCP Infrastructure...")
+        try:
+            setup_mcp_with_orchestrator(auto_register=True)
+            self.mcp_adapter = get_mcp_orchestration_adapter()
+            self.orchestrator = Orchestrator(api_key=_get_api_key())
+            self.agent_registry = get_agent_registry()
+            self.global_state = get_global_state()
+            print(f"[JARVIS] ✅ MCP Infrastructure ready: {self.mcp_adapter.get_statistics()['total_available']} tools loaded")
+        except Exception as e:
+            print(f"[JARVIS] ⚠️ MCP initialization failed: {e}")
+            print("[JARVIS] ℹ️ Continuing with legacy tool execution...")
+        
         client = genai.Client(
             api_key=_get_api_key(),
             http_options={"api_version": "v1beta"}
