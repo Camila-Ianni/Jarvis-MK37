@@ -341,3 +341,45 @@ Formato:
             "failed": failed,
             "final_outputs": [r.result for r in results if r.result]
         }
+    
+    # ============= PHASE 6: OPENMYTHOS INTEGRATION =============
+    
+    def enable_swarm_mode(self) -> None:
+        """Enable OpenMythos swarm orchestration for complex tasks"""
+        try:
+            from core.swarm_orchestrator import SwarmOrchestrator
+            from core.knowledge_graph import KnowledgeGraph
+            
+            self.swarm_orchestrator = SwarmOrchestrator(model_router=None)
+            self.knowledge_graph = KnowledgeGraph()
+            
+            print("[Orchestrator] 🧠 OpenMythos Swarm Mode ENABLED")
+        except ImportError as e:
+            print(f"[Orchestrator] ⚠️ Could not enable swarm mode: {e}")
+    
+    def is_complex_task(self, user_input: str) -> bool:
+        """Detect if task requires swarm decomposition"""
+        complexity_indicators = [
+            "architecture", "design", "refactor", "plan",
+            "analyze", "investigate", "multiple", "parallel"
+        ]
+        
+        return any(indicator in user_input.lower() for indicator in complexity_indicators)
+    
+    async def execute_with_swarm(self, user_input: str, context: Optional[str] = None) -> Dict[str, Any]:
+        """Execute task using swarm orchestration"""
+        if not hasattr(self, 'swarm_orchestrator'):
+            self.enable_swarm_mode()
+        
+        task_context = {
+            "user_input": user_input,
+            "context": context,
+            "timestamp": datetime.now().isoformat(),
+        }
+        
+        result = await self.swarm_orchestrator.decompose_and_execute(
+            main_task=user_input,
+            task_context=task_context,
+        )
+        
+        return result.to_dict()
