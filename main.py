@@ -4,6 +4,7 @@ import threading
 import json
 import sys
 import traceback
+import logging
 from pathlib import Path
 
 import sounddevice as sd
@@ -42,6 +43,13 @@ from core.orchestrator import Orchestrator
 from core.agent_registry import get_agent_registry
 from core.global_state import get_global_state
 
+# ── Phase 5: Model Router & AI Enhancement ──────────────────────────────────
+from core.model_router import get_model_router, TaskComplexity, ExecutionTrace
+from core.language_experts import get_language_expert_provider
+from core.linter_agent import get_linter_agent, IssueSeverity
+from core.rag_local import get_rag_local
+import time
+
 
 
 def get_base_dir():
@@ -58,6 +66,13 @@ CHANNELS            = 1
 SEND_SAMPLE_RATE    = 16000
 RECEIVE_SAMPLE_RATE = 24000
 CHUNK_SIZE          = 1024
+
+# ── Phase 5: Logging configuration ──────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format='[%(name)s] %(levelname)s: %(message)s'
+)
+logger = logging.getLogger("JARVIS")
 
 
 def _get_api_key() -> str:
@@ -626,6 +641,92 @@ class JarvisLive:
             print(f"[JARVIS] ⚠️ MCP tool execution failed: {e}")
         return None
 
+    async def _execute_code_with_router(self, 
+                                       code: str,
+                                       language: str,
+                                       task_description: str = "",
+                                       code_length: int = 0) -> Dict[str, Any]:
+        """
+        Phase 5: Execute code through Model Router with linting.
+        
+        Args:
+            code: Generated code to process
+            language: Programming language
+            task_description: What the code does
+            code_length: Estimated code length
+        
+        Returns:
+            Dict with linting results and recommendations
+        """
+        if not self.model_router or not self.linter_agent:
+            return {"success": False, "reason": "Model Router not available"}
+        
+        try:
+            start_time = time.time()
+            
+            # 1. Lint the code
+            lint_result = await self.linter_agent.lint_code(
+                code=code,
+                language=language,
+                filename="generated_code"
+            )
+            
+            # 2. Try autocorrection if there are issues
+            autocorrected = None
+            if lint_result.issues:
+                autocorrected = await self.linter_agent.autocorrect(
+                    code=code,
+                    language=language,
+                    issues=lint_result.issues
+                )
+            
+            # 3. Record in execution trace
+            routing_decision = await self.model_router.route(
+                task_type="quick_implementation",
+                task_description=task_description,
+                language=language,
+                code_length=code_length,
+                sensitive=False
+            )
+            
+            trace = ExecutionTrace(
+                task_id=f"code_{int(time.time() * 1000)}",
+                routing_decision=routing_decision,
+                model_used="linter_agent",
+                provider_used="local",
+                start_time=start_time,
+                end_time=time.time(),
+                success=lint_result.is_valid,
+                error=None if lint_result.is_valid else "Linting issues found"
+            )
+            
+            self.model_router.record_execution(trace)
+            
+            # 4. Format report
+            report = self.linter_agent.format_report(lint_result)
+            
+            print(f"[JARVIS] 🧹 Linting complete: {lint_result.total_issues} issues")
+            
+            return {
+                "success": lint_result.is_valid,
+                "code": autocorrected or code,
+                "lint_result": {
+                    "total_issues": lint_result.total_issues,
+                    "has_errors": lint_result.has_errors,
+                    "has_warnings": lint_result.has_warnings
+                },
+                "report": report,
+                "autocorrected": autocorrected is not None
+            }
+        
+        except Exception as e:
+            logger.error(f"Code router execution failed: {e}")
+            return {
+                "success": False,
+                "code": code,
+                "error": str(e)
+            }
+
     async def _execute_tool(self, fc) -> types.FunctionResponse:
         name = fc.name
         args = dict(fc.args or {})
@@ -920,6 +1021,29 @@ class JarvisLive:
         except Exception as e:
             print(f"[JARVIS] ⚠️ MCP initialization failed: {e}")
             print("[JARVIS] ℹ️ Continuing with legacy tool execution...")
+        
+        # ── Phase 5: Initialize Model Router & AI Enhancement ────────────────────
+        print("[JARVIS] 🤖 Initializing Model Router & AI Enhancement...")
+        try:
+            self.model_router = get_model_router()
+            self.language_expert = get_language_expert_provider()
+            self.linter_agent = get_linter_agent()
+            self.rag_local = get_rag_local(Path.cwd())
+            
+            # Build project tree for context
+            await self.rag_local.build_project_tree(max_files=50)
+            rag_stats = self.rag_local.get_statistics()
+            
+            print(f"[JARVIS] ✅ Model Router ready: {len(self.model_router.config.get('providers', {}))} providers")
+            print(f"[JARVIS] ✅ RAG Local ready: {rag_stats.get('files', 0)} files indexed")
+            print(f"[JARVIS] 🧠 Language Experts: {', '.join(self.language_expert.get_supported_languages())}")
+        except Exception as e:
+            print(f"[JARVIS] ⚠️ Model Router initialization failed: {e}")
+            print("[JARVIS] ℹ️ Continuing with standard Gemini fallback...")
+            self.model_router = None
+            self.language_expert = None
+            self.linter_agent = None
+            self.rag_local = None
         
         client = genai.Client(
             api_key=_get_api_key(),

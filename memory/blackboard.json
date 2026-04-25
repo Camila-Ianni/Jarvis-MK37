@@ -1,0 +1,47 @@
+{
+  "agents_state": {},
+  "tasks_state": {},
+  "context": {
+    "last_tool_execution": {
+      "tool_id": "web_search",
+      "success": false,
+      "timestamp": "2026-04-25T14:52:07.405031"
+    },
+    "test_key": {
+      "test": "value"
+    }
+  },
+  "execution_history": [
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T14:51:10.150005"
+    },
+    {
+      "action": "context_set",
+      "key": "test_key",
+      "timestamp": "2026-04-25T14:51:10.150264"
+    },
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T14:52:03.070233"
+    },
+    {
+      "action": "context_set",
+      "key": "test_key",
+      "timestamp": "2026-04-25T14:52:03.070455"
+    },
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T14:52:07.405044"
+    },
+    {
+      "action": "context_set",
+      "key": "test_key",
+      "timestamp": "2026-04-25T14:52:07.405350"
+    }
+  ],
+  "last_saved": "2026-04-25T14:52:07.405354"
+}
