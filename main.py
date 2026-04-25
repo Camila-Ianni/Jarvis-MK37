@@ -444,28 +444,31 @@ TOOL_DECLARATIONS = [
             "required": ["category", "key", "value"]
         }
     },
-    {
-        "name": "list_files_recursive",
-        "description": (
-            "Maps the entire repository structure to understand code organization. "
-            "Call this FIRST when analyzing or modifying code to know what files exist. "
-            "Returns a tree view of directories and file count."
-        ),
-        "parameters": {
-            "type": "OBJECT",
-            "properties": {
-                "path": {
-                    "type": "STRING",
-                    "description": "Starting path (default: current repo root)"
-                },
-                "max_depth": {
-                    "type": "INTEGER",
-                    "description": "Max directory depth (default: 3)"
-                }
-            },
-            "required": []
-        }
-    },
+    # NOTE: Temporarily disabled due to Google Live API compatibility issue
+    # These tools exist in actions/file_system_tools.py but Live API doesn't recognize them yet
+    # Kept in codebase for future restoration
+    # {
+    #     "name": "list_files_recursive",
+    #     "description": (
+    #         "Maps the entire repository structure to understand code organization. "
+    #         "Call this FIRST when analyzing or modifying code to know what files exist. "
+    #         "Returns a tree view of directories and file count."
+    #     ),
+    #     "parameters": {
+    #         "type": "OBJECT",
+    #         "properties": {
+    #             "path": {
+    #                 "type": "STRING",
+    #                 "description": "Starting path (default: current repo root)"
+    #             },
+    #             "max_depth": {
+    #                 "type": "INTEGER",
+    #                 "description": "Max directory depth (default: 3)"
+    #             }
+    #         },
+    #         "required": []
+    #     }
+    # },
     {
         "name": "search_code",
         "description": (
@@ -516,23 +519,26 @@ TOOL_DECLARATIONS = [
             "required": ["paths"]
         }
     },
-    {
-        "name": "get_file_stats",
-        "description": (
-            "Gets codebase statistics: file count, languages, LOC, largest files. "
-            "Useful for understanding project scope and composition."
-        ),
-        "parameters": {
-            "type": "OBJECT",
-            "properties": {
-                "path": {
-                    "type": "STRING",
-                    "description": "Directory to analyze (default: current repo)"
-                }
-            },
-            "required": []
-        }
-    },
+    # NOTE: Temporarily disabled due to Google Live API compatibility issue
+    # This tool exists in actions/file_system_tools.py but Live API doesn't recognize it yet
+    # Kept in codebase for future restoration
+    # {
+    #     "name": "get_file_stats",
+    #     "description": (
+    #         "Gets codebase statistics: file count, languages, LOC, largest files. "
+    #         "Useful for understanding project scope and composition."
+    #     ),
+    #     "parameters": {
+    #         "type": "OBJECT",
+    #         "properties": {
+    #             "path": {
+    #                 "type": "STRING",
+    #                 "description": "Directory to analyze (default: current repo)"
+    #             }
+    #         },
+    #         "required": []
+    #     }
+    # },
 ]
 
 

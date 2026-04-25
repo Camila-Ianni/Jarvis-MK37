@@ -3,9 +3,9 @@
   "tasks_state": {},
   "context": {
     "last_tool_execution": {
-      "tool_id": "web_search",
+      "tool_id": "shutdown_jarvis",
       "success": false,
-      "timestamp": "2026-04-25T14:52:07.405031"
+      "timestamp": "2026-04-25T17:35:18.053597"
     },
     "test_key": {
       "test": "value"
@@ -41,7 +41,22 @@
       "action": "context_set",
       "key": "test_key",
       "timestamp": "2026-04-25T14:52:07.405350"
+    },
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T17:34:05.977284"
+    },
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T17:34:07.367594"
+    },
+    {
+      "action": "context_set",
+      "key": "last_tool_execution",
+      "timestamp": "2026-04-25T17:35:18.053618"
     }
   ],
-  "last_saved": "2026-04-25T14:52:07.405354"
+  "last_saved": "2026-04-25T17:35:18.053626"
 }
