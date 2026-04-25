@@ -6,13 +6,13 @@
       "id": "open_app",
       "name": "Open Application",
       "category": "system",
-      "description": "Abre una aplicación en el sistema",
+      "description": "Abre una aplicaci\u00f3n en el sistema",
       "module": "actions.open_app",
       "function": "open_app",
       "parameters": {
         "app_name": {
           "type": "string",
-          "description": "Nombre de la aplicación a abrir",
+          "description": "Nombre de la aplicaci\u00f3n a abrir",
           "required": true
         }
       },
@@ -26,7 +26,7 @@
       "id": "code_helper",
       "name": "Code Generation & Fix",
       "category": "coder",
-      "description": "Genera, arregla u optimiza código",
+      "description": "Genera, arregla u optimiza c\u00f3digo",
       "module": "actions.code_helper",
       "function": "code_helper",
       "parameters": {
@@ -34,21 +34,26 @@
           "type": "string",
           "description": "write, fix, explain, optimize",
           "required": true,
-          "enum": ["write", "fix", "explain", "optimize"]
+          "enum": [
+            "write",
+            "fix",
+            "explain",
+            "optimize"
+          ]
         },
         "code": {
           "type": "string",
-          "description": "Código a procesar (required para fix/explain/optimize)",
+          "description": "C\u00f3digo a procesar (required para fix/explain/optimize)",
           "required": false
         },
         "description": {
           "type": "string",
-          "description": "Descripción de qué generar (required para write)",
+          "description": "Descripci\u00f3n de qu\u00e9 generar (required para write)",
           "required": false
         },
         "language": {
           "type": "string",
-          "description": "Lenguaje de programación (python, javascript, etc)",
+          "description": "Lenguaje de programaci\u00f3n (python, javascript, etc)",
           "required": false,
           "default": "python"
         }
@@ -63,18 +68,18 @@
       "id": "executor",
       "name": "Code Executor",
       "category": "coder",
-      "description": "Ejecuta código Python o comandos shell",
+      "description": "Ejecuta c\u00f3digo Python o comandos shell",
       "module": "actions.executor_healing",
       "function": "run_code_with_healing",
       "parameters": {
         "code": {
           "type": "string",
-          "description": "Código Python a ejecutar",
+          "description": "C\u00f3digo Python a ejecutar",
           "required": true
         },
         "description": {
           "type": "string",
-          "description": "Descripción de qué hace el código",
+          "description": "Descripci\u00f3n de qu\u00e9 hace el c\u00f3digo",
           "required": false
         }
       },
@@ -88,18 +93,18 @@
       "id": "web_search",
       "name": "Web Search",
       "category": "research",
-      "description": "Busca información en internet",
+      "description": "Busca informaci\u00f3n en internet",
       "module": "actions.web_search",
       "function": "web_search",
       "parameters": {
         "query": {
           "type": "string",
-          "description": "Búsqueda a realizar",
+          "description": "B\u00fasqueda a realizar",
           "required": true
         },
         "max_results": {
           "type": "integer",
-          "description": "Máximo número de resultados",
+          "description": "M\u00e1ximo n\u00famero de resultados",
           "required": false,
           "default": 5
         }
@@ -114,13 +119,13 @@
       "id": "weather_report",
       "name": "Weather Report",
       "category": "research",
-      "description": "Obtiene información del clima",
+      "description": "Obtiene informaci\u00f3n del clima",
       "module": "actions.weather_report",
-      "function": "get_weather",
+      "function": "weather_action",
       "parameters": {
         "location": {
           "type": "string",
-          "description": "Ciudad o ubicación",
+          "description": "Ciudad o ubicaci\u00f3n",
           "required": true
         }
       },
@@ -136,7 +141,7 @@
       "category": "system",
       "description": "Toma una captura de pantalla",
       "module": "actions.screen_processor",
-      "function": "take_screenshot",
+      "function": "screen_process",
       "parameters": {},
       "returns": "str (path to screenshot file)",
       "retry_on_failure": false,
@@ -156,7 +161,12 @@
           "type": "string",
           "description": "read, write, list, delete",
           "required": true,
-          "enum": ["read", "write", "list", "delete"]
+          "enum": [
+            "read",
+            "write",
+            "list",
+            "delete"
+          ]
         },
         "path": {
           "type": "string",
@@ -181,11 +191,11 @@
       "category": "entertainment",
       "description": "Reproduce videos de YouTube",
       "module": "actions.youtube_video",
-      "function": "youtube_play",
+      "function": "youtube_video",
       "parameters": {
         "query": {
           "type": "string",
-          "description": "Búsqueda de video",
+          "description": "B\u00fasqueda de video",
           "required": true
         }
       },
@@ -194,44 +204,28 @@
       "max_retries": 2,
       "timeout_seconds": 30,
       "requires_healing": false
-    },
-    {
-      "id": "spotify_player",
-      "name": "Spotify Player",
-      "category": "entertainment",
-      "description": "Reproduce música en Spotify",
-      "module": "actions.spotify_player",
-      "function": "play_music",
-      "parameters": {
-        "query": {
-          "type": "string",
-          "description": "Artista, canción o playlist",
-          "required": true
-        }
-      },
-      "returns": "str (now playing or error)",
-      "retry_on_failure": true,
-      "max_retries": 2,
-      "timeout_seconds": 30,
-      "requires_healing": false
     }
   ],
   "categories": {
     "system": "Sistema operativo, archivos, pantalla",
-    "coder": "Generación y ejecución de código",
-    "research": "Búsqueda y análisis de información",
-    "entertainment": "Música, videos, entretenimiento",
+    "coder": "Generaci\u00f3n y ejecuci\u00f3n de c\u00f3digo",
+    "research": "B\u00fasqueda y an\u00e1lisis de informaci\u00f3n",
+    "entertainment": "M\u00fasica, videos, entretenimiento",
     "communication": "Slack, email, mensajes",
-    "productivity": "Documentos, hojas de cálculo"
+    "productivity": "Documentos, hojas de c\u00e1lculo"
   },
   "mcp_tools": [
     {
       "id": "mcp_slack",
       "name": "Slack Operations",
       "category": "communication",
-      "description": "Envía mensajes a Slack, lee canales",
+      "description": "Env\u00eda mensajes a Slack, lee canales",
       "mcp_server": "slack",
-      "capabilities": ["send_message", "read_messages", "create_channel"],
+      "capabilities": [
+        "send_message",
+        "read_messages",
+        "create_channel"
+      ],
       "requires_auth": true,
       "auth_type": "token"
     },
@@ -241,7 +235,12 @@
       "category": "productivity",
       "description": "Lee, escribe, lista archivos en Google Drive",
       "mcp_server": "google-drive",
-      "capabilities": ["list_files", "read_file", "write_file", "create_folder"],
+      "capabilities": [
+        "list_files",
+        "read_file",
+        "write_file",
+        "create_folder"
+      ],
       "requires_auth": true,
       "auth_type": "oauth"
     },
@@ -249,9 +248,13 @@
       "id": "mcp_notion",
       "name": "Notion Operations",
       "category": "productivity",
-      "description": "Interactúa con bases de datos de Notion",
+      "description": "Interact\u00faa con bases de datos de Notion",
       "mcp_server": "notion",
-      "capabilities": ["query_database", "create_page", "update_page"],
+      "capabilities": [
+        "query_database",
+        "create_page",
+        "update_page"
+      ],
       "requires_auth": true,
       "auth_type": "token"
     },
@@ -259,9 +262,14 @@
       "id": "mcp_vscode",
       "name": "VS Code Editor",
       "category": "coder",
-      "description": "Abre archivos en VS Code, edita código",
+      "description": "Abre archivos en VS Code, edita c\u00f3digo",
       "mcp_server": "vscode",
-      "capabilities": ["open_file", "edit_file", "run_terminal", "execute_extension"],
+      "capabilities": [
+        "open_file",
+        "edit_file",
+        "run_terminal",
+        "execute_extension"
+      ],
       "requires_auth": false,
       "auth_type": "local"
     },
@@ -271,7 +279,13 @@
       "category": "coder",
       "description": "Git commands: commit, push, pull, status",
       "mcp_server": "git",
-      "capabilities": ["commit", "push", "pull", "status", "branch"],
+      "capabilities": [
+        "commit",
+        "push",
+        "pull",
+        "status",
+        "branch"
+      ],
       "requires_auth": false,
       "auth_type": "local"
     },
@@ -279,9 +293,14 @@
       "id": "mcp_github",
       "name": "GitHub API",
       "category": "coder",
-      "description": "Interactúa con GitHub: PRs, issues, repos",
+      "description": "Interact\u00faa con GitHub: PRs, issues, repos",
       "mcp_server": "github",
-      "capabilities": ["list_repos", "create_issue", "create_pr", "get_repo_info"],
+      "capabilities": [
+        "list_repos",
+        "create_issue",
+        "create_pr",
+        "get_repo_info"
+      ],
       "requires_auth": true,
       "auth_type": "token"
     }
