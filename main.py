@@ -548,6 +548,34 @@ class JarvisLive:
         self._speaking_lock = threading.Lock()
         self.ui.on_text_command = self._on_text_command
         self._turn_done_event: asyncio.Optional[Event] = None
+        
+        # ────── PHASE 6: Initialize Three Pillars ──────────────
+        self._initialize_phase6()
+    
+    def _initialize_phase6(self) -> None:
+        """Initialize Phase 6 three-pillar architecture"""
+        try:
+            from core.swarm_orchestrator import SwarmOrchestrator
+            from core.knowledge_graph import KnowledgeGraph
+            from core.kimi_supervisor import KimiSupervisor
+            from actions.antigravity_skills import AntigravitySkills
+            
+            self.swarm_orchestrator = SwarmOrchestrator()
+            self.knowledge_graph = KnowledgeGraph(storage_path="memory/knowledge_graph.json")
+            self.kimi_supervisor = KimiSupervisor(blackboard_path="memory/blackboard.json")
+            self.antigravity_skills = AntigravitySkills()
+            
+            logger.info("✅ Phase 6: All three pillars initialized")
+            logger.info("   🧠 OpenMythos (Swarm Orchestration) ✓")
+            logger.info("   🦾 Antigravity (Mac OS Skills) ✓")
+            logger.info("   📑 Kimi/Moonshot (Long-term Memory) ✓")
+            
+        except Exception as e:
+            logger.warning(f"⚠️ Phase 6 initialization failed: {str(e)}")
+            self.swarm_orchestrator = None
+            self.knowledge_graph = None
+            self.kimi_supervisor = None
+            self.antigravity_skills = None
 
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:
