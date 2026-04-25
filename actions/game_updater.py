@@ -9,8 +9,10 @@ from pathlib import Path
 from datetime import datetime
 
 from config import get_os, is_windows, is_mac, is_linux
+from typing import Optional, Union, Tuple, Dict
 
-_KNOWN_APPIDS: dict[str, tuple[str, str]] = {
+
+_KNOWN_APPIDS: Dict[str, Tuple[str, str]] = {
     "pubg":                ("578080",  "PUBG: Battlegrounds"),
     "pubg battlegrounds":  ("578080",  "PUBG: Battlegrounds"),
     "pubg: battlegrounds": ("578080",  "PUBG: Battlegrounds"),
@@ -53,13 +55,13 @@ _KNOWN_APPIDS: dict[str, tuple[str, str]] = {
     "new world":           ("1063730", "New World: Aeternum"),
 }
 
-def _find_steam_path() -> Path | None:
+def _find_steam_path() -> Optional[Path]:
     if is_windows(): return _find_steam_windows()
     if is_mac():     return _find_steam_mac()
     return _find_steam_linux()
 
 
-def _find_steam_windows() -> Path | None:
+def _find_steam_windows() -> Optional[Path]:
     try:
         import winreg
         for hive, key_path in [
@@ -88,7 +90,7 @@ def _find_steam_windows() -> Path | None:
     return None
 
 
-def _find_steam_mac() -> Path | None:
+def _find_steam_mac() -> Optional[Path]:
     for p in [
         Path.home() / "Library" / "Application Support" / "Steam",
         Path("/Applications/Steam.app/Contents/MacOS"),
@@ -98,7 +100,7 @@ def _find_steam_mac() -> Path | None:
     return None
 
 
-def _find_steam_linux() -> Path | None:
+def _find_steam_linux() -> Optional[Path]:
     for p in [
         Path.home() / ".steam" / "steam",
         Path.home() / ".steam" / "root",
@@ -176,7 +178,7 @@ def _is_steam_running() -> bool:
     except Exception:
         return False
 
-def _get_steam_window_rect() -> tuple[int, int, int, int] | None:
+def _get_steam_window_rect() -> Optional[Tuple[int, int, int, int]]:
     try:
         import pygetwindow as gw
         for w in gw.getAllWindows():
@@ -270,7 +272,7 @@ def _handle_steam_profile_selection() -> bool:
     print("[GameUpdater] 👤 Profil seçimi tespit edildi — ilk profile tıklanıyor")
     return _click_first_profile_by_screenshot()
 
-def _find_best_drive() -> dict | None:
+def _find_best_drive() -> Optional[dict]:
     import shutil, string
     drives = []
     for letter in string.ascii_uppercase:
@@ -465,7 +467,7 @@ def _ensure_steam_running(steam_path: Path) -> bool:
     print("[GameUpdater] ⚠️ Steam başlatılamadı")
     return False
 
-def _search_steam_appid(game_name: str) -> tuple[str | None, str | None]:
+def _search_steam_appid(game_name: str) -> tuple[Optional[str], Optional[str]]:
     name_lower = game_name.lower().strip()
 
 
@@ -657,13 +659,13 @@ def _watch_and_shutdown(steam_path: Path, speak=None,
         speak("Download taking too long. Cancelling auto-shutdown.")
 
 
-def _find_epic_exe() -> Path | None:
+def _find_epic_exe() -> Optional[Path]:
     if is_windows(): return _find_epic_exe_windows()
     if is_mac():     return _find_epic_exe_mac()
     return _find_epic_exe_linux()
 
 
-def _find_epic_exe_windows() -> Path | None:
+def _find_epic_exe_windows() -> Optional[Path]:
     try:
         import winreg
         for hive, key_path in [
@@ -692,19 +694,19 @@ def _find_epic_exe_windows() -> Path | None:
     return None
 
 
-def _find_epic_exe_mac() -> Path | None:
+def _find_epic_exe_mac() -> Optional[Path]:
     p = Path("/Applications/Epic Games Launcher.app/Contents/MacOS/EpicGamesLauncher")
     return p if p.exists() else None
 
 
-def _find_epic_exe_linux() -> Path | None:
+def _find_epic_exe_linux() -> Optional[Path]:
     for c in [Path.home() / ".local" / "bin" / "heroic", Path("/usr/bin/heroic")]:
         if c.exists():
             return c
     return None
 
 
-def _epic_manifests_path() -> Path | None:
+def _epic_manifests_path() -> Optional[Path]:
     if is_windows():
         p = Path(os.environ.get("PROGRAMDATA", "C:/ProgramData")) \
             / "Epic" / "EpicGamesLauncher" / "Data" / "Manifests"

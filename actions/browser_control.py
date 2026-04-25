@@ -286,7 +286,7 @@ _ALIASES: dict[str, str] = {
 }
 
 
-def _resolve_browser(name: str) -> dict | None:
+def _resolve_browser(name: str) -> Optional[dict]:
     name   = _ALIASES.get(name.lower().strip(), name.lower().strip())
     os_map = _BROWSER_SPECS.get(_OS, {})
     spec   = os_map.get(name)
@@ -382,13 +382,13 @@ class _BrowserSession:
         self.browser_name = browser_name
         self._spec        = _resolve_browser(browser_name)
 
-        self._loop:    asyncio.AbstractEventLoop | None = None
-        self._thread:  threading.Thread | None          = None
+        self._loop:    asyncio.Optional[AbstractEventLoop] = None
+        self._thread:  threading.Optional[Thread]          = None
         self._ready    = threading.Event()
 
-        self._pw:      Playwright     | None = None
-        self._context: BrowserContext | None = None
-        self._page:    Page           | None = None
+        self._pw:      Optional[Playwright] = None
+        self._context: Optional[BrowserContext] = None
+        self._page:    Optional[Page] = None
 
     # ── Yaşam döngüsü ─────────────────────────────────────────────────────────
 
@@ -805,7 +805,7 @@ class _SessionRegistry:
                 print(f"[Registry] New session: {browser_name}")
             return self._sessions[browser_name]
 
-    def get(self, browser_name: str | None = None) -> _BrowserSession:
+    def get(self, browser_name: Optional[str] = None) -> _BrowserSession:
         if not browser_name:
             browser_name = self._active_browser or _detect_default_browser()
         browser_name = _ALIASES.get(browser_name.lower().strip(), browser_name.lower().strip())

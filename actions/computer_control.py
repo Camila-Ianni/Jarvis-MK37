@@ -7,6 +7,8 @@ import sys
 import time
 import random
 from pathlib import Path
+from typing import Optional, Union, Tuple
+
 
 try:
     import pyautogui
@@ -49,7 +51,7 @@ _SAFE_SCREENSHOT_ROOTS = (
     Path.home(),
 )
 
-def _safe_screenshot_path(requested: str | None) -> Path:
+def _safe_screenshot_path(requested: Optional[str]) -> Path:
     fallback = Path.home() / "Desktop" / "jarvis_screenshot.png"
     if not requested:
         return fallback
@@ -225,7 +227,7 @@ def _clipboard_paste(text: str) -> str:
     return "pyperclip not available"
 
 
-def _screenshot(save_path: str | None = None) -> str:
+def _screenshot(save_path: Optional[str] = None) -> str:
     _require_pyautogui()
     path = _safe_screenshot_path(save_path)
     img  = pyautogui.screenshot()
@@ -295,7 +297,7 @@ def _focus_window(title: str) -> str:
 
     return f"focus_window: unknown OS '{os_name}'"
 
-def _screen_find(description: str) -> tuple[int, int] | None:
+def _screen_find(description: str) -> Optional[Tuple[int, int]]:
     api_key = _get_api_key()
     if not api_key:
         print("[ComputerControl] ⚠️ No API key for screen_find")

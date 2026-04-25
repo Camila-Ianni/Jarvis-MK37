@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+from typing import Optional
 
 def get_base_dir() -> Path:
     if getattr(sys, "frozen", False):
@@ -43,7 +44,7 @@ def load_api_keys() -> dict:
         print(f"❌ Failed to load api_keys.json: {e}")
         return {}
 
-def get_gemini_key() -> str | None:
+def get_gemini_key() -> Optional[str]:
     return load_api_keys().get("gemini_api_key")
 
 def is_configured() -> bool:

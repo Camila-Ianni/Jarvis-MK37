@@ -24,6 +24,8 @@ except ImportError:
     _TRANSCRIPT_OK = False
 
 from config import get_os, is_windows, is_mac, is_linux
+from typing import Optional, Union
+
 
 
 def _get_base_dir() -> Path:
@@ -63,7 +65,7 @@ def _open_url(url: str) -> None:
     except Exception as e:
         print(f"[YouTube] ⚠️ open_url failed: {e}")
 
-def _scrape_first_video_url(query: str) -> str | None:
+def _scrape_first_video_url(query: str) -> Optional[str]:
 
     if not _REQUESTS_OK:
         return None
@@ -95,7 +97,7 @@ def _scrape_first_video_url(query: str) -> str | None:
 
     return None
 
-def _extract_video_id(url: str) -> str | None:
+def _extract_video_id(url: str) -> Optional[str]:
     match = re.search(
         r"(?:v=|\/v\/|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})", url
     )
@@ -106,7 +108,7 @@ def _is_valid_youtube_url(url: str) -> bool:
     return bool(re.search(r"(youtube\.com|youtu\.be)", url or ""))
 
 
-def _ask_for_url(prompt_text: str = "YouTube video URL:") -> str | None:
+def _ask_for_url(prompt_text: str = "YouTube video URL:") -> Optional[str]:
     try:
         import tkinter as tk
         from tkinter import simpledialog
@@ -123,7 +125,7 @@ def _ask_for_url(prompt_text: str = "YouTube video URL:") -> str | None:
         return None
 
 
-def _get_transcript(video_id: str) -> str | None:
+def _get_transcript(video_id: str) -> Optional[str]:
     if not _TRANSCRIPT_OK:
         return None
     try:

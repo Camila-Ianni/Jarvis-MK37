@@ -3,6 +3,7 @@ from datetime import datetime
 from threading import Lock
 from pathlib import Path
 import sys
+from typing import Optional
 
 
 def get_base_dir() -> Path:
@@ -117,7 +118,7 @@ def update_memory(memory_update: dict) -> dict:
         print(f"[Memory] 💾 Saved: {list(memory_update.keys())}")
     return memory
 
-def format_memory_for_prompt(memory: dict | None) -> str:
+def format_memory_for_prompt(memory: Optional[dict]) -> str:
     if not memory:
         return ""
 

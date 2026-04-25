@@ -7,6 +7,8 @@ from pathlib import Path
 
 from actions.path_utils import normalize_path, resolve_desktop_path, DESKTOP_PATH
 from actions.rate_limit_utils import smart_sleep_between_calls
+from typing import Optional, Union
+
 
 
 def get_base_dir():
@@ -90,7 +92,7 @@ def _has_error(output: str) -> bool:
     return any(s in output.lower() for s in error_signals)
 
 
-def _take_screenshot() -> Path | None:
+def _take_screenshot() -> Optional[Path]:
     try:
         import pyautogui
         screenshot_path = Path.home() / "Desktop" / f"jarvis_debug_{int(time.time())}.png"

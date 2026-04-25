@@ -7,6 +7,8 @@ from pathlib import Path
 
 from actions.path_utils import normalize_path, resolve_desktop_path, DESKTOP_PATH
 from actions.rate_limit_utils import is_rate_limit_error, smart_sleep_between_calls
+from typing import Optional, Union
+
 
 
 def get_base_dir():
@@ -44,7 +46,7 @@ def _is_rate_limit(error: Exception) -> bool:
     return "429" in msg or "quota" in msg or "resource_exhausted" in msg
 
 
-def _parse_traceback(output: str, project_files: list[str]) -> tuple[str | None, int | None]:
+def _parse_traceback(output: str, project_files: list[str]) -> tuple[Optional[str], Optional[int]]:
 
     pattern = re.compile(r'File ["\']([^"\']+\.py)["\'],\s+line\s+(\d+)', re.IGNORECASE)
     matches = pattern.findall(output)

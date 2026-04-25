@@ -6,6 +6,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from config import is_windows, is_mac, is_linux
+from typing import Optional, Union
+
 
 def _get_base_dir() -> Path:
     if getattr(sys, "frozen", False):
@@ -99,7 +101,7 @@ def _build_google_flights_url(
     origin:      str,
     destination: str,
     date:        str,
-    return_date: str | None = None,
+    return_date: Optional[str] = None,
     passengers:  int        = 1,
     cabin:       str        = "economy",
 ) -> str:
@@ -127,7 +129,7 @@ def _search_flights_browser(
     origin:      str,
     destination: str,
     date:        str,
-    return_date: str | None,
+    return_date: Optional[str],
     passengers:  int,
     cabin:       str,
 ) -> tuple[str, str]:
@@ -228,7 +230,7 @@ def _format_text_report(
     origin:      str,
     destination: str,
     date:        str,
-    return_date: str | None,
+    return_date: Optional[str],
     page_url:    str,
 ) -> str:
     lines = [

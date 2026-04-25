@@ -31,6 +31,8 @@ from actions.web_search        import web_search as web_search_action
 from actions.computer_control  import computer_control
 from actions.game_updater      import game_updater
 from actions.clap_listener import ClapListener, on_clap_detected
+from typing import Optional, Union
+
 
 
 def get_base_dir():
@@ -42,7 +44,7 @@ def get_base_dir():
 BASE_DIR        = get_base_dir()
 API_CONFIG_PATH = BASE_DIR / "config" / "api_keys.json"
 PROMPT_PATH     = BASE_DIR / "core" / "prompt.txt"
-LIVE_MODEL          = "models/gemini-2.0-flash"
+LIVE_MODEL = "models/gemini-2.5-flash-native-audio-latest"
 CHANNELS            = 1
 SEND_SAMPLE_RATE    = 16000
 RECEIVE_SAMPLE_RATE = 24000
@@ -521,7 +523,7 @@ class JarvisLive:
         self._is_speaking   = False
         self._speaking_lock = threading.Lock()
         self.ui.on_text_command = self._on_text_command
-        self._turn_done_event: asyncio.Event | None = None
+        self._turn_done_event: asyncio.Optional[Event] = None
 
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:

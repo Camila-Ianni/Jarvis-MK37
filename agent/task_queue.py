@@ -3,7 +3,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable, Any
+from typing import Callable, Any, Optional
 
 
 class TaskStatus(Enum):
@@ -41,7 +41,7 @@ class TaskQueue:
         self._condition:    threading.Condition = threading.Condition(self._lock)
         self._tasks:        dict[str, Task]  = {} 
         self._running:      bool             = False
-        self._worker_thread: threading.Thread | None = None
+        self._worker_thread: threading.Optional[Thread] = None
         self._max_concurrent = max_concurrent
         self._active_count   = 0
         self._executor       = None  
@@ -74,8 +74,8 @@ class TaskQueue:
         self,
         goal:        str,
         priority:    TaskPriority = TaskPriority.NORMAL,
-        speak:       Callable | None = None,
-        on_complete: Callable | None = None,
+        speak:       Optional[Callable] = None,
+        on_complete: Optional[Callable] = None,
     ) -> str:
 
         task_id = str(uuid.uuid4())[:8]
@@ -111,7 +111,7 @@ class TaskQueue:
             print(f"[TaskQueue] 🚫 Task cancelled: [{task_id}]")
             return True
 
-    def get_status(self, task_id: str) -> dict | None:
+    def get_status(self, task_id: str) -> Optional[dict]:
         with self._lock:
             task = self._tasks.get(task_id)
             if not task:
@@ -163,7 +163,7 @@ class TaskQueue:
                     name=f"AgentTask-{task.task_id}"
                 ).start()
 
-    def _next_task(self) -> Task | None:
+    def _next_task(self) -> Optional[Task]:
         if self._active_count >= self._max_concurrent:
             return None
         for task in self._queue:

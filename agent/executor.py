@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import os
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Optional, Union
 
 from agent.planner       import create_plan, replan
 from agent.error_handler import analyze_error, generate_fix, ErrorDecision
@@ -26,7 +26,7 @@ def _get_api_key() -> str:
     with open(API_CONFIG_PATH, "r", encoding="utf-8") as f:
         return json.load(f)["gemini_api_key"]
 
-def _run_generated_code(description: str, speak: Callable | None = None) -> str:
+def _run_generated_code(description: str, speak: Optional[Callable] = None) -> str:
     from google import genai
 
     if speak:
@@ -160,7 +160,7 @@ def _translate_to_goal_language(content: str, goal: str) -> str:
         print(f"[Executor] ⚠️ Translation failed: {e}")
         return content
 
-def _call_tool(tool: str, parameters: dict, speak: Callable | None) -> str:
+def _call_tool(tool: str, parameters: dict, speak: Optional[Callable]) -> str:
 
     if tool == "open_app":
         from actions.open_app import open_app
@@ -266,8 +266,8 @@ class AgentExecutor:
     def execute(
         self,
         goal:        str,
-        speak:       Callable | None        = None,
-        cancel_flag: threading.Event | None = None,
+        speak:       Optional[Callable]        = None,
+        cancel_flag: threading.Optional[Event] = None,
     ) -> str:
         print(f"\n[Executor] 🎯 Goal: {goal}")
 
@@ -443,7 +443,7 @@ class AgentExecutor:
         
         return context
 
-    def _summarize(self, goal: str, completed_steps: list, speak: Callable | None) -> str:
+    def _summarize(self, goal: str, completed_steps: list, speak: Optional[Callable]) -> str:
         fallback = f"All done, sir. Completed {len(completed_steps)} steps for: {goal[:60]}."
         try:
             from google import genai
