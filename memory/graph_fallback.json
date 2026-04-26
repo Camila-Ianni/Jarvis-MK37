@@ -57,6 +57,83 @@
       "name": "test-project-rel-4412706128",
       "language": "Python",
       "node_id": "test-project-rel-4412706128"
+    },
+    "graphrag-test-proj": {
+      "type": "Project",
+      "name": "graphrag-test-proj",
+      "language": "Python",
+      "node_id": "graphrag-test-proj"
+    },
+    "async": {
+      "type": "Skill",
+      "name": "async",
+      "category": "concurrency",
+      "proficiency": 0.8,
+      "node_id": "async"
+    },
+    "depth-test-proj": {
+      "type": "Project",
+      "name": "depth-test-proj",
+      "language": "Go",
+      "node_id": "depth-test-proj"
+    },
+    "goroutines": {
+      "type": "Skill",
+      "name": "goroutines",
+      "category": "concurrency",
+      "node_id": "goroutines"
+    },
+    "unknown": {
+      "type": "null_pointer",
+      "language": "Java",
+      "solution": "Validate null before access",
+      "node_id": "unknown"
+    },
+    "websockets": {
+      "type": "Concept",
+      "name": "websockets",
+      "domain": "networking",
+      "related_languages": [
+        "JavaScript",
+        "Python",
+        "Go"
+      ],
+      "node_id": "websockets"
+    },
+    "http": {
+      "type": "Concept",
+      "name": "http",
+      "domain": "networking",
+      "node_id": "http"
+    },
+    "Python": {
+      "type": "Skill",
+      "name": "Python",
+      "category": "languages",
+      "node_id": "Python"
+    },
+    "Go": {
+      "type": "Skill",
+      "name": "Go",
+      "category": "languages",
+      "node_id": "Go"
+    },
+    "async programming": {
+      "type": "Skill",
+      "name": "async programming",
+      "category": "concurrency",
+      "node_id": "async programming"
+    },
+    "JARVIS_REL_TEST_4338798672": {
+      "type": "User",
+      "name": "JARVIS_REL_TEST_4338798672",
+      "node_id": "JARVIS_REL_TEST_4338798672"
+    },
+    "test-project-rel-4338798672": {
+      "type": "Project",
+      "name": "test-project-rel-4338798672",
+      "language": "Python",
+      "node_id": "test-project-rel-4338798672"
     }
   },
   "relationships": [
@@ -80,6 +157,85 @@
       "target": "test-project-rel-4412706128",
       "started_date": "2026-04-25",
       "created_at": "976406.451990708"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976469.593567708"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976469.59466625"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976469.599231875"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976476.787971208"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976476.789177041"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976476.794312208"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976484.091214875"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976484.092300166"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976484.097175791"
+    },
+    {
+      "source": "JARVIS_REL_TEST_4338798672",
+      "type": "WORKS_ON",
+      "target": "test-project-rel-4338798672",
+      "started_date": "2026-04-25",
+      "created_at": "976487.308411458"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976487.319641625"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976487.3208535"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976487.326377166"
     }
   ],
   "metadata": {
