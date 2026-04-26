@@ -1,0 +1,88 @@
+{
+  "nodes": {
+    "test-project": {
+      "type": "Project",
+      "name": "test-project",
+      "language": "Python",
+      "node_id": "test-project"
+    },
+    "JARVIS": {
+      "type": "User",
+      "name": "JARVIS",
+      "node_id": "JARVIS"
+    },
+    "test-project-create": {
+      "type": "Project",
+      "name": "test-project-create",
+      "language": "Python",
+      "framework": "FastAPI",
+      "node_id": "test-project-create"
+    },
+    "JARVIS_REL_TEST": {
+      "type": "User",
+      "name": "JARVIS_REL_TEST",
+      "node_id": "JARVIS_REL_TEST"
+    },
+    "test-project-rel": {
+      "type": "Project",
+      "name": "test-project-rel",
+      "language": "Python",
+      "node_id": "test-project-rel"
+    },
+    "find-proj1": {
+      "type": "Project",
+      "name": "find-proj1",
+      "language": "Python",
+      "node_id": "find-proj1"
+    },
+    "find-proj2": {
+      "type": "Project",
+      "name": "find-proj2",
+      "language": "Go",
+      "node_id": "find-proj2"
+    },
+    "delete-skill": {
+      "type": "Skill",
+      "name": "delete-skill",
+      "category": "web",
+      "node_id": "delete-skill"
+    },
+    "JARVIS_REL_TEST_4412706128": {
+      "type": "User",
+      "name": "JARVIS_REL_TEST_4412706128",
+      "node_id": "JARVIS_REL_TEST_4412706128"
+    },
+    "test-project-rel-4412706128": {
+      "type": "Project",
+      "name": "test-project-rel-4412706128",
+      "language": "Python",
+      "node_id": "test-project-rel-4412706128"
+    }
+  },
+  "relationships": [
+    {
+      "source": "JARVIS",
+      "type": "WORKS_ON",
+      "target": "test-project",
+      "started_date": "2026-04-25",
+      "created_at": "976351.577447625"
+    },
+    {
+      "source": "JARVIS_REL_TEST",
+      "type": "WORKS_ON",
+      "target": "test-project-rel",
+      "started_date": "2026-04-25",
+      "created_at": "976381.732389125"
+    },
+    {
+      "source": "JARVIS_REL_TEST_4412706128",
+      "type": "WORKS_ON",
+      "target": "test-project-rel-4412706128",
+      "started_date": "2026-04-25",
+      "created_at": "976406.451990708"
+    }
+  ],
+  "metadata": {
+    "created_at": null
+  }
+}
