@@ -18,3 +18,9 @@ pyaudio
 pyobjc
 pyobjc-framework-Cocoa
 pyobjc-framework-Quartz
+neo4j
+httpx
+sentence-transformers
+chromadb
+pytest
+pytest-asyncio
