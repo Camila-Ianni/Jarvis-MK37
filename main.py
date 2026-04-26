@@ -340,6 +340,9 @@ class JarvisLive:
         
         # ────── PHASE 6: Initialize Three Pillars ──────────────
         self._initialize_phase6()
+        
+        # ────── PHASE 7: Initialize Neo4j GraphRAG ──────────────
+        self._initialize_phase7()
     
     def _initialize_phase6(self) -> None:
         """Initialize Phase 6 three-pillar architecture"""
@@ -365,6 +368,26 @@ class JarvisLive:
             self.knowledge_graph = None
             self.kimi_supervisor = None
             self.antigravity_skills = None
+    
+    def _initialize_phase7(self) -> None:
+        """Initialize Phase 7 Neo4j GraphRAG system"""
+        try:
+            from core.graph_db_manager import Neo4jGraphDB, get_graph_db
+            from core.graphrag_overlay import GraphRAG, get_graphrag
+            from core.learning_extractor import LearningExtractor
+            
+            # These will be initialized asynchronously in run()
+            self.graph_db = None
+            self.graphrag = None
+            self.learning_extractor = None
+            
+            logger.info("✅ Phase 7: GraphRAG system registered for async initialization")
+            logger.info("   🗄️ Graph Database (Neo4j + JSON fallback) ✓")
+            logger.info("   🧠 GraphRAG Overlay (Semantic Intelligence) ✓")
+            logger.info("   📚 Learning Extractor (Memory Persistence) ✓")
+            
+        except Exception as e:
+            logger.warning(f"⚠️ Phase 7 initialization deferred: {str(e)}")
 
     def _on_text_command(self, text: str):
         if not self._loop or not self.session:
@@ -862,6 +885,33 @@ class JarvisLive:
             self.linter_agent = None
             self.rag_local = None
         
+        # ── Phase 7: Initialize GraphRAG (Neo4j + Memory Intelligence) ───────────────
+        print("[JARVIS] 📊 Initializing GraphRAG Neo4j System...")
+        try:
+            from core.graph_db_manager import get_graph_db
+            from core.graphrag_overlay import get_graphrag
+            from core.learning_extractor import LearningExtractor
+            
+            # Initialize graph database
+            self.graph_db = await get_graph_db()
+            print(f"[JARVIS] ✅ Graph Database: {self.graph_db.is_neo4j_available and 'Neo4j' or 'JSON Fallback'}")
+            
+            # Initialize GraphRAG
+            self.graphrag = await get_graphrag()
+            graphrag_stats = await self.graphrag.get_statistics()
+            print(f"[JARVIS] ✅ GraphRAG Overlay: {graphrag_stats.get('mode', 'unknown')} mode")
+            
+            # Initialize learning extractor
+            self.learning_extractor = LearningExtractor(graph_db=self.graph_db)
+            print("[JARVIS] ✅ Learning Extractor: Ready for memory persistence")
+            
+        except Exception as e:
+            print(f"[JARVIS] ⚠️ GraphRAG initialization failed: {e}")
+            print("[JARVIS] ℹ️ Continuing without GraphRAG memory persistence...")
+            self.graph_db = None
+            self.graphrag = None
+            self.learning_extractor = None
+        
         client = genai.Client(
             api_key=_get_api_key(),
             http_options={"api_version": "v1beta"}
@@ -900,6 +950,22 @@ class JarvisLive:
             self.ui.set_state("THINKING")
             print("[JARVIS] 🔄 Reconnecting in 3s...")
             await asyncio.sleep(3)
+    
+    async def cleanup(self) -> None:
+        """Clean up resources and persist graph data"""
+        try:
+            # Save graph data
+            if self.graph_db:
+                await self.graph_db.disconnect()
+                print("[JARVIS] ✅ Graph database disconnected and data saved")
+            
+            # Close GraphRAG
+            from core.graphrag_overlay import close_graphrag
+            await close_graphrag()
+            
+            print("[JARVIS] ✅ GraphRAG resources cleaned up")
+        except Exception as e:
+            print(f"[JARVIS] ⚠️ Cleanup error: {e}")
 
 
 def main():

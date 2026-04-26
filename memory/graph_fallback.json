@@ -253,6 +253,107 @@
       "name": "Project-Context-Skill-4404853584",
       "category": "test",
       "node_id": "Project-Context-Skill-4404853584"
+    },
+    "e2e-test-proj": {
+      "type": "Project",
+      "name": "e2e-test-proj",
+      "language": "Python",
+      "node_id": "e2e-test-proj"
+    },
+    "Asyncio": {
+      "type": "Skill",
+      "name": "Asyncio",
+      "category": "technique",
+      "proficiency": 0.6,
+      "extracted_at": "2026-04-25T22:20:31.238813",
+      "node_id": "Asyncio"
+    },
+    "workflow-test-proj": {
+      "type": "Project",
+      "name": "workflow-test-proj",
+      "language": "Go",
+      "node_id": "workflow-test-proj"
+    },
+    "Javascript": {
+      "type": "Skill",
+      "name": "Javascript",
+      "category": "programming_language",
+      "proficiency": 0.5,
+      "extracted_at": "2026-04-25T22:20:31.242888",
+      "node_id": "Javascript"
+    },
+    "Caching": {
+      "type": "Concept",
+      "name": "Caching",
+      "domain": "software_engineering",
+      "extracted_at": "2026-04-25T22:20:31.242972",
+      "node_id": "Caching"
+    },
+    "Microservices": {
+      "type": "Concept",
+      "name": "Microservices",
+      "domain": "software_engineering",
+      "extracted_at": "2026-04-25T22:20:31.242974",
+      "node_id": "Microservices"
+    },
+    "Valid-Skill-4412523536": {
+      "type": "Skill",
+      "name": "Valid-Skill-4412523536",
+      "category": "test",
+      "node_id": "Valid-Skill-4412523536"
+    },
+    "Valid-Skill-4347236880": {
+      "type": "Skill",
+      "name": "Valid-Skill-4347236880",
+      "category": "test",
+      "node_id": "Valid-Skill-4347236880"
+    },
+    "JARVIS_REL_TEST_4347245072": {
+      "type": "User",
+      "name": "JARVIS_REL_TEST_4347245072",
+      "node_id": "JARVIS_REL_TEST_4347245072"
+    },
+    "test-project-rel-4347245072": {
+      "type": "Project",
+      "name": "test-project-rel-4347245072",
+      "language": "Python",
+      "node_id": "test-project-rel-4347245072"
+    },
+    "Persist-Test-Skill-4347294480": {
+      "type": "Skill",
+      "name": "Persist-Test-Skill-4347294480",
+      "category": "test",
+      "node_id": "Persist-Test-Skill-4347294480"
+    },
+    "Dedup-Test-Skill-4347232720": {
+      "type": "Skill",
+      "name": "Dedup-Test-Skill-4347232720",
+      "category": "test",
+      "node_id": "Dedup-Test-Skill-4347232720"
+    },
+    "Rel-Test-Skill-4347293712": {
+      "type": "Skill",
+      "name": "Rel-Test-Skill-4347293712",
+      "category": "test",
+      "node_id": "Rel-Test-Skill-4347293712"
+    },
+    "Rel-Test-Concept-4347293712": {
+      "type": "Concept",
+      "name": "Rel-Test-Concept-4347293712",
+      "domain": "test",
+      "node_id": "Rel-Test-Concept-4347293712"
+    },
+    "learning-context-proj-4347288272": {
+      "type": "Project",
+      "name": "learning-context-proj-4347288272",
+      "language": "Python",
+      "node_id": "learning-context-proj-4347288272"
+    },
+    "Project-Context-Skill-4347288272": {
+      "type": "Skill",
+      "name": "Project-Context-Skill-4347288272",
+      "category": "test",
+      "node_id": "Project-Context-Skill-4347288272"
     }
   },
   "relationships": [
@@ -401,6 +502,78 @@
       "target": "Rel-Test-Concept-4404853648",
       "created_from_task": "task-003",
       "created_at": "976593.793624291"
+    },
+    {
+      "source": "workflow-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976675.941159208"
+    },
+    {
+      "source": "Go",
+      "type": "RELATED_TO",
+      "target": "Caching",
+      "created_from_task": "cycle-task-2",
+      "created_at": "976675.943893958"
+    },
+    {
+      "source": "Go",
+      "type": "RELATED_TO",
+      "target": "Microservices",
+      "created_from_task": "cycle-task-2",
+      "created_at": "976675.943896416"
+    },
+    {
+      "source": "workflow-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976679.899628458"
+    },
+    {
+      "source": "Go",
+      "type": "RELATED_TO",
+      "target": "Microservices",
+      "created_from_task": "cycle-task-2",
+      "created_at": "976679.902610208"
+    },
+    {
+      "source": "Go",
+      "type": "RELATED_TO",
+      "target": "Caching",
+      "created_from_task": "cycle-task-2",
+      "created_at": "976679.902613"
+    },
+    {
+      "source": "JARVIS_REL_TEST_4347245072",
+      "type": "WORKS_ON",
+      "target": "test-project-rel-4347245072",
+      "started_date": "2026-04-25",
+      "created_at": "976679.9166405"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976679.927538041"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976679.928927291"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976679.936298083"
+    },
+    {
+      "source": "Rel-Test-Skill-4347293712",
+      "type": "RELATED_TO",
+      "target": "Rel-Test-Concept-4347293712",
+      "created_from_task": "task-003",
+      "created_at": "976679.951343583"
     }
   ],
   "metadata": {
