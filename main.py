@@ -461,7 +461,25 @@ class JarvisLive:
         )
 
     async def _execute_tool_dynamic(self, tool_name: str, params: Dict[str, Any]) -> Optional[str]:
-        """Phase 4: Route tool execution through MCP adapter (if available)"""
+        """Phase 4: Route tool execution through MCP adapter (if available)
+        
+        NOTE: This is a fallback. Most tools are handled in legacy execution below.
+        MCP should only handle tools it fully supports.
+        """
+        # Skip MCP for known tools with special signatures
+        known_legacy_tools = {
+            'open_app', 'code_helper', 'weather_report', 'browser_control',
+            'file_controller', 'send_message', 'reminder', 'youtube_video',
+            'screen_process', 'computer_settings', 'desktop_control', 'dev_agent',
+            'agent_task', 'web_search', 'computer_control', 'game_updater',
+            'flight_finder', 'list_files_recursive', 'search_code',
+            'read_multiple_files', 'get_file_stats', 'shutdown_jarvis'
+        }
+        
+        if tool_name in known_legacy_tools:
+            # Skip MCP for known tools - they'll be handled by legacy execution
+            return None
+        
         try:
             if hasattr(self, 'mcp_adapter'):
                 result = self.mcp_adapter.execute_tool_unified(tool_name, params)
