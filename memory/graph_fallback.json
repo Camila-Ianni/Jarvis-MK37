@@ -134,6 +134,125 @@
       "name": "test-project-rel-4338798672",
       "language": "Python",
       "node_id": "test-project-rel-4338798672"
+    },
+    "Persist-Test-Skill": {
+      "type": "Skill",
+      "name": "Persist-Test-Skill",
+      "category": "test",
+      "node_id": "Persist-Test-Skill"
+    },
+    "Dedup-Test-Skill": {
+      "type": "Skill",
+      "name": "Dedup-Test-Skill",
+      "category": "test",
+      "node_id": "Dedup-Test-Skill"
+    },
+    "Rel-Test-Skill": {
+      "type": "Skill",
+      "name": "Rel-Test-Skill",
+      "category": "test",
+      "node_id": "Rel-Test-Skill"
+    },
+    "Rel-Test-Concept": {
+      "type": "Concept",
+      "name": "Rel-Test-Concept",
+      "domain": "test",
+      "node_id": "Rel-Test-Concept"
+    },
+    "learning-context-proj": {
+      "type": "Project",
+      "name": "learning-context-proj",
+      "language": "Python",
+      "node_id": "learning-context-proj"
+    },
+    "Project-Context-Skill": {
+      "type": "Skill",
+      "name": "Project-Context-Skill",
+      "category": "test",
+      "node_id": "Project-Context-Skill"
+    },
+    "Persist-Test-Skill-4415712720": {
+      "type": "Skill",
+      "name": "Persist-Test-Skill-4415712720",
+      "category": "test",
+      "node_id": "Persist-Test-Skill-4415712720"
+    },
+    "Dedup-Test-Skill-4415421072": {
+      "type": "Skill",
+      "name": "Dedup-Test-Skill-4415421072",
+      "category": "test",
+      "node_id": "Dedup-Test-Skill-4415421072"
+    },
+    "Rel-Test-Skill-4415490320": {
+      "type": "Skill",
+      "name": "Rel-Test-Skill-4415490320",
+      "category": "test",
+      "node_id": "Rel-Test-Skill-4415490320"
+    },
+    "Rel-Test-Concept-4415490320": {
+      "type": "Concept",
+      "name": "Rel-Test-Concept-4415490320",
+      "domain": "test",
+      "node_id": "Rel-Test-Concept-4415490320"
+    },
+    "learning-context-proj-4415489552": {
+      "type": "Project",
+      "name": "learning-context-proj-4415489552",
+      "language": "Python",
+      "node_id": "learning-context-proj-4415489552"
+    },
+    "Project-Context-Skill-4415489552": {
+      "type": "Skill",
+      "name": "Project-Context-Skill-4415489552",
+      "category": "test",
+      "node_id": "Project-Context-Skill-4415489552"
+    },
+    "JARVIS_REL_TEST_4404304464": {
+      "type": "User",
+      "name": "JARVIS_REL_TEST_4404304464",
+      "node_id": "JARVIS_REL_TEST_4404304464"
+    },
+    "test-project-rel-4404304464": {
+      "type": "Project",
+      "name": "test-project-rel-4404304464",
+      "language": "Python",
+      "node_id": "test-project-rel-4404304464"
+    },
+    "Persist-Test-Skill-4404838544": {
+      "type": "Skill",
+      "name": "Persist-Test-Skill-4404838544",
+      "category": "test",
+      "node_id": "Persist-Test-Skill-4404838544"
+    },
+    "Dedup-Test-Skill-4404853520": {
+      "type": "Skill",
+      "name": "Dedup-Test-Skill-4404853520",
+      "category": "test",
+      "node_id": "Dedup-Test-Skill-4404853520"
+    },
+    "Rel-Test-Skill-4404853648": {
+      "type": "Skill",
+      "name": "Rel-Test-Skill-4404853648",
+      "category": "test",
+      "node_id": "Rel-Test-Skill-4404853648"
+    },
+    "Rel-Test-Concept-4404853648": {
+      "type": "Concept",
+      "name": "Rel-Test-Concept-4404853648",
+      "domain": "test",
+      "node_id": "Rel-Test-Concept-4404853648"
+    },
+    "learning-context-proj-4404853584": {
+      "type": "Project",
+      "name": "learning-context-proj-4404853584",
+      "language": "Python",
+      "node_id": "learning-context-proj-4404853584"
+    },
+    "Project-Context-Skill-4404853584": {
+      "type": "Skill",
+      "name": "Project-Context-Skill-4404853584",
+      "category": "test",
+      "node_id": "Project-Context-Skill-4404853584"
     }
   },
   "relationships": [
@@ -236,6 +355,52 @@
       "type": "LEARNED_IN",
       "target": "websockets",
       "created_at": "976487.326377166"
+    },
+    {
+      "source": "Rel-Test-Skill",
+      "type": "RELATED_TO",
+      "target": "Rel-Test-Concept",
+      "created_from_task": "task-003",
+      "created_at": "976552.825536583"
+    },
+    {
+      "source": "Rel-Test-Skill-4415490320",
+      "type": "RELATED_TO",
+      "target": "Rel-Test-Concept-4415490320",
+      "created_from_task": "task-003",
+      "created_at": "976590.061459"
+    },
+    {
+      "source": "JARVIS_REL_TEST_4404304464",
+      "type": "WORKS_ON",
+      "target": "test-project-rel-4404304464",
+      "started_date": "2026-04-25",
+      "created_at": "976593.760793416"
+    },
+    {
+      "source": "graphrag-test-proj",
+      "type": "USES_SKILL",
+      "target": "async",
+      "created_at": "976593.772948833"
+    },
+    {
+      "source": "depth-test-proj",
+      "type": "USES_SKILL",
+      "target": "goroutines",
+      "created_at": "976593.774185458"
+    },
+    {
+      "source": "http",
+      "type": "LEARNED_IN",
+      "target": "websockets",
+      "created_at": "976593.779504708"
+    },
+    {
+      "source": "Rel-Test-Skill-4404853648",
+      "type": "RELATED_TO",
+      "target": "Rel-Test-Concept-4404853648",
+      "created_from_task": "task-003",
+      "created_at": "976593.793624291"
     }
   ],
   "metadata": {
