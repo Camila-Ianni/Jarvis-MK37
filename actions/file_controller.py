@@ -83,7 +83,15 @@ def _resolve_path(raw: str) -> Path:
     lower = raw.strip().lower()
     if lower in shortcuts:
         return shortcuts[lower]
-    return Path(raw).expanduser()
+    
+    # Expand ~ and handle relative paths
+    expanded = Path(raw).expanduser()
+    
+    # If it's still relative (doesn't start with /), make it relative to home
+    if not expanded.is_absolute():
+        expanded = Path.home() / expanded
+    
+    return expanded
 
 def _format_size(b: int) -> str:
     for unit in ["B", "KB", "MB", "GB", "TB"]:
