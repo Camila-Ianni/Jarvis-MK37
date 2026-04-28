@@ -235,14 +235,22 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "computer_control",
-        "description": "Advanced computer control: system commands, scripts, terminal, process management.",
+        "description": "Advanced computer control: type, click, screenshot, find files, manage windows, etc.",
         "parameters": {
             "type": "OBJECT",
             "properties": {
-                "command": {"type": "STRING", "description": "Terminal or system command to execute"},
-                "script":  {"type": "STRING", "description": "Script code to run"}
+                "action": {"type": "STRING", "description": "Action to perform: type, click, screenshot, scroll, press, hotkey, etc."},
+                "text": {"type": "STRING", "description": "Text to type or paste"},
+                "x": {"type": "INTEGER", "description": "X coordinate for mouse"},
+                "y": {"type": "INTEGER", "description": "Y coordinate for mouse"},
+                "description": {"type": "STRING", "description": "Natural language description of UI element to find"},
+                "key": {"type": "STRING", "description": "Key name for press action"},
+                "keys": {"type": "STRING", "description": "Key combination for hotkey (e.g., 'ctrl+c')"},
+                "direction": {"type": "STRING", "description": "Direction: up, down, left, right"},
+                "title": {"type": "STRING", "description": "Window title to focus"},
+                "path": {"type": "STRING", "description": "Screenshot save path"}
             },
-            "required": []
+            "required": ["action"]
         }
     },
     {
@@ -319,6 +327,24 @@ TOOL_DECLARATIONS = [
                 }
             },
             "required": ["paths"]
+        }
+    },
+    {
+        "name": "file_controller",
+        "description": "File and folder management: list, read, write, find, create, delete, organize files.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "action": {"type": "STRING", "description": "list | read | write | find | create_file | create_folder | delete | move | copy | rename | organize_desktop | disk_usage | info"},
+                "path": {"type": "STRING", "description": "Directory path (desktop, downloads, documents, home, etc.)"},
+                "name": {"type": "STRING", "description": "File or folder name"},
+                "content": {"type": "STRING", "description": "Content for write action"},
+                "destination": {"type": "STRING", "description": "Destination for move/copy"},
+                "extension": {"type": "STRING", "description": "File extension filter for find"},
+                "max_results": {"type": "INTEGER", "description": "Max results for find (default: 20)"},
+                "new_name": {"type": "STRING", "description": "New name for rename action"}
+            },
+            "required": ["action"]
         }
     },
 ]
